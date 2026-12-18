@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101a28">
+  <meta name="theme-color" content="#f3f6fc">
   <title>用 AI 代理人之前，應該知道的事｜新竹市數學輔導團</title>
   <style>
     :root {
-      color-scheme: dark;
-      --paper:#0c1421;
-      --canvas:#101a28;
-      --surface:#18263a;
-      --ink:#f3f7ff;
-      --quiet:#bfcde3;
-      --blue:#8ec9fe;
-      --blue-ink:#101a28;
-      --line:#3b506a;
-      --tint:#1e334e;
+      color-scheme: light;
+      --paper:#f3f6fc;
+      --canvas:#ffffff;
+      --surface:#ffffff;
+      --ink:#152238;
+      --quiet:#455675;
+      --blue:#1945b4;
+      --blue-ink:#ffffff;
+      --line:#cbd7ec;
+      --tint:#eaf0ff;
     }
     * { box-sizing:border-box; }
     [hidden] { display:none !important; }
@@ -53,10 +53,10 @@
       pointer-events:none;
     }
     .cover-art span { position:absolute; display:block; }
-    .cover-art .cover-plane { inset:15% 8% 8% 25%; background:#234d78; clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
-    .cover-art .cover-band { inset:42% 36% 18% 0; background:#4a91c5; clip-path:polygon(9% 0,100% 0,86% 100%,0 100%); }
+    .cover-art .cover-plane { inset:15% 8% 8% 25%; background:#c9d8fc; clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
+    .cover-art .cover-band { inset:42% 36% 18% 0; background:#567ee6; clip-path:polygon(9% 0,100% 0,86% 100%,0 100%); }
     .cover-art .cover-square { inset:0 3% 64% 68%; background:var(--blue); }
-    .cover-art .cover-corner { inset:77% 0 0 80%; background:#468d9f; }
+    .cover-art .cover-corner { inset:77% 0 0 80%; background:#8daaf1; }
     @media (max-width:850px) {
       .stage > #p01 { padding-bottom:clamp(90px,15vh,122px); }
       .cover-art { top:auto; right:clamp(18px,5vw,40px); bottom:clamp(16px,4vh,26px); width:clamp(82px,19vw,126px); transform:none; }
@@ -66,12 +66,12 @@
     .simple-list li { padding:.43rem 0; border-top:1px solid var(--line); font-size:clamp(.94rem,2vw,1.28rem); }
     .showcase li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem; align-items:center; }
     .comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,2vw,1.25rem); }
-    .contrast-box { min-width:0; border-top:3px solid var(--blue); background:var(--surface); padding:clamp(.7rem,2.6vw,1.5rem); }
+    .contrast-box { min-width:0; border-top:3px solid var(--blue); background:var(--paper); padding:clamp(.7rem,2.6vw,1.5rem); }
     .contrast-box h3 { color:var(--blue); margin:0 0 .4rem; font-size:clamp(.95rem,2vw,1.22rem); }
     .contrast-box p { margin:0; font-size:clamp(1rem,2.45vw,1.34rem); }
     .navigation output { font-size:.88rem; color:var(--quiet); font-variant-numeric:tabular-nums; }
     dialog { width:min(calc(100% - 22px),42rem); max-height:85vh; border:1px solid var(--line); color:var(--ink); background:var(--canvas); padding:clamp(.8rem,4vw,1.6rem); }
-    dialog::backdrop { background:#080e19c7; }
+    dialog::backdrop { background:#14263c9c; }
     dialog header { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin-bottom:.75rem; }
     dialog h2 { margin:0; font-size:1.25rem; }
     dialog form { margin:0; }
@@ -155,7 +155,7 @@
       </section>
       <section id="p06" class="slide visual" hidden><h2>同一段內容，兩種寫法</h2><div data-fragment><style>
   #workshop-markup-comparison {
-    color-scheme: dark;
+    color-scheme: light;
     --page: light-dark(#ffffff, #151e2a);
     --source: light-dark(#f0f3f8, #202c3c);
     --ink: light-dark(#17243a, #ecf2fb);
@@ -245,13 +245,13 @@
       </section>
       <section id="p08" class="slide visual" hidden><div data-fragment data-title="Skill｜把磨合好的做法留下來"><style>
   #workshop-skill-slide {
-    color-scheme: dark;
-    --paper: #131f30;
-    --ink: #f3f7ff;
-    --muted: #bfcde3;
-    --blue: #8ec9fe;
-    --line: #40536e;
-    --code: #1b2d45;
+    color-scheme: light;
+    --paper: #f7f9ff;
+    --ink: #152238;
+    --muted: #455675;
+    --blue: #1945b4;
+    --line: #c8d5eb;
+    --code: #ecf2ff;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
     align-items: center;
@@ -301,7 +301,7 @@
       <section id="p12" class="slide" hidden><h2>先看一頁樣張</h2><blockquote class="prompt">先做一頁樣張給我看，電腦左右並排，手機直式改成上下排列。等我確認後，再做整份。</blockquote></section>
       <section id="p13" class="slide visual" hidden>
         <h2>同一頁，三種樣式給你挑</h2>
-        <div class="actions" aria-label="選擇樣張"><button class="control" type="button" data-style="冷白鈷藍" aria-pressed="false">冷白鈷藍</button><button class="control" type="button" data-style="深墨電藍" aria-pressed="true">深墨電藍</button><button class="control" type="button" data-style="暖白朱紅" aria-pressed="false">暖白朱紅</button></div>
+        <div class="actions" aria-label="選擇樣張"><button class="control" type="button" data-style="冷白鈷藍" aria-pressed="true">冷白鈷藍</button><button class="control" type="button" data-style="深墨電藍" aria-pressed="false">深墨電藍</button><button class="control" type="button" data-style="暖白朱紅" aria-pressed="false">暖白朱紅</button></div>
         <div data-fragment><style>
   #workshop-variants .sample {
     box-sizing: border-box;
@@ -354,7 +354,7 @@
 </style>
 
 <div id="workshop-variants" class="viz-carousel" lang="zh-Hant-TW" aria-label="研習簡報版型比較" data-previous-label="上一種版型" data-next-label="下一種版型">
-  <section data-variant="冷白鈷藍" aria-label="冷白鈷藍" hidden>
+  <section data-variant="冷白鈷藍" aria-label="冷白鈷藍">
     <article class="sample cobalt" aria-label="冷白鈷藍的簡報樣張">
       <p class="lesson">前台與後台</p>
       <div class="body">
@@ -367,7 +367,7 @@
       <p class="takeaway">一位老師用 Gemini 做登入頁，密碼跟著前台程式送進了瀏覽器。</p>
     </article>
   </section>
-  <section data-variant="深墨電藍" aria-label="深墨電藍">
+  <section data-variant="深墨電藍" aria-label="深墨電藍" hidden>
     <article class="sample ink" aria-label="深墨電藍的簡報樣張">
       <p class="lesson">前台與後台</p>
       <h2>登入畫面做出來了。<br><strong>驗證在哪裡？</strong></h2>
@@ -397,7 +397,7 @@
     --surface: light-dark(#fff, #21304a);
     --blue: light-dark(#1945b4, #a9cbff);
     --tint: light-dark(#e8efff, #2a4268);
-    color-scheme: dark;
+    color-scheme: light;
     display: grid;
     gap: .85rem;
     max-width: 66rem;
@@ -462,7 +462,7 @@
         <div class="actions" aria-label="登入方式"><button class="control" type="button" data-login="front" aria-pressed="true">瀏覽器自己比對</button><button class="control" type="button" data-login="back" aria-pressed="false">交給後台驗證</button></div>
         <div class="subview" data-login-view="front"><style>
   #workshop-local-login {
-    color-scheme: dark;
+    color-scheme: light;
     --ink: light-dark(#17243a, #f1f6ff);
     --muted: light-dark(#4b5d76, #c1cfe3);
     --line: light-dark(#cbd7ea, #425472);
@@ -553,7 +553,7 @@
       </section>
       <section id="p16" class="slide visual" hidden><div data-fragment data-title="同一個網址，資料存在哪裡？"><style>
   #workshop-storage-comparison {
-    color-scheme: dark;
+    color-scheme: light;
     --ink: light-dark(#17243a, #edf4ff);
     --quiet: light-dark(#455875, #b8c8df);
     --line: light-dark(#cad7ea, #425773);
@@ -653,7 +653,7 @@
 </figure></div></section>
       <section id="p17" class="slide visual" hidden><div data-fragment data-title="怎麼發布網頁？"><style>
   #workshop-publish-flow {
-    color-scheme: dark;
+    color-scheme: light;
     --ink: light-dark(#152238, #eff5ff);
     --muted: light-dark(#455875, #bacbe4);
     --line: light-dark(#c7d5ed, #415672);
@@ -734,14 +734,14 @@
   <dialog id="contents" aria-labelledby="contents-heading"><header><h2 id="contents-heading">目錄</h2><form method="dialog"><button class="control">關閉</button></form></header><ol id="contents-links"></ol></dialog>
   <dialog id="secretary" aria-labelledby="secretary-heading"><header><h2 id="secretary-heading">小秘書案例</h2><form method="dialog"><button class="control">關閉</button></form></header><style>
   #workshop-calendar-chat {
-    color-scheme: dark;
-    --ink: #f3f7ff;
-    --quiet: #bfcde3;
-    --line: #40536e;
-    --board: #101a28;
-    --top: #18263a;
-    --sent: #25466b;
-    --received: #1a2a40;
+    color-scheme: light;
+    --ink: #152238;
+    --quiet: #455675;
+    --line: #cbd7ec;
+    --board: #f3f6fc;
+    --top: #f8faff;
+    --sent: #dce8ff;
+    --received: #fff;
     max-width: 40rem;
     margin: 0 auto;
     color: var(--ink);
