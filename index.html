@@ -40,6 +40,27 @@
     .stage > .slide > p { margin:0; max-width:50ch; font-size:clamp(1rem,2.45vw,1.6rem); color:var(--quiet); }
     .stage > .slide > .brand { color:var(--blue); font-size:clamp(.82rem,2vw,1.1rem); font-weight:780; }
     .stage > .slide > .annotation { font-size:clamp(.83rem,1.75vw,1.04rem); }
+    #p01 { position:relative; isolation:isolate; }
+    #p01 > :not(.cover-art) { position:relative; z-index:1; }
+    #p01 > p:not(.brand) { text-wrap:balance; }
+    .cover-art {
+      position:absolute;
+      top:50%;
+      right:clamp(28px,6vw,85px);
+      width:clamp(130px,21vw,260px);
+      aspect-ratio:1.24;
+      transform:translateY(-44%);
+      pointer-events:none;
+    }
+    .cover-art span { position:absolute; display:block; }
+    .cover-art .cover-plane { inset:15% 8% 8% 25%; background:#234d78; clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
+    .cover-art .cover-band { inset:42% 36% 18% 0; background:#4a91c5; clip-path:polygon(9% 0,100% 0,86% 100%,0 100%); }
+    .cover-art .cover-square { inset:0 3% 64% 68%; background:var(--blue); }
+    .cover-art .cover-corner { inset:77% 0 0 80%; background:#468d9f; }
+    @media (max-width:850px) {
+      .stage > #p01 { padding-bottom:clamp(90px,15vh,122px); }
+      .cover-art { top:auto; right:clamp(18px,5vw,40px); bottom:clamp(16px,4vh,26px); width:clamp(82px,19vw,126px); transform:none; }
+    }
     .slide .prompt { margin:0; max-width:47ch; padding:.82em 1em; color:var(--ink); border-left:4px solid var(--blue); background:var(--tint); font-size:clamp(1rem,2.3vw,1.5rem); }
     .simple-list { list-style:none; margin:0; padding:0; display:grid; gap:.45rem; }
     .simple-list li { padding:.43rem 0; border-top:1px solid var(--line); font-size:clamp(.94rem,2vw,1.28rem); }
@@ -104,6 +125,7 @@
         <p class="brand">新竹市數學輔導團｜線上研習</p>
         <h1>用 AI 代理人之前，<br>應該知道的事</h1>
         <p>先懂基本概念，才知道怎麼交代、怎麼驗收。</p>
+        <div class="cover-art" aria-hidden="true"><span class="cover-plane"></span><span class="cover-band"></span><span class="cover-square"></span><span class="cover-corner"></span></div>
       </section>
       <section id="p02" class="slide" hidden>
         <h2>AI 代理人能幫我做什麼</h2>
