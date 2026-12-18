@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三角形的據點要設在哪裡？</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152e2b;
+      --muted: #4c625e;
+      --green: #176656;
+      --rust: #ac4728;
+      --line: #d7e2da;
+      background: #f4f6ef;
+      color: var(--ink);
+      font: 16px/1.6 "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1220px; margin: 0 auto; padding: 35px clamp(16px, 4vw, 48px) 44px; }
+    h1 { margin: 0; font-size: clamp(1.75rem, 4.3vw, 2.8rem); line-height: 1.23; letter-spacing: -.035em; }
+    header p { margin: 8px 0 22px; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(285px, 1fr); gap: 16px; align-items: start; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .board { position: relative; aspect-ratio: 690 / 370; background: #fbfcf8; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #handle {
+      display: grid; place-items: center; position: absolute; transform: translate(-50%, -50%);
+      width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%;
+      background: transparent; color: white; cursor: grab; touch-action: none;
+    }
+    #handle:active { cursor: grabbing; }
+    #handle span { display: grid; place-items: center; width: 26px; height: 26px; background: var(--rust); border: 2px solid white; border-radius: 50%; font-weight: 800; box-shadow: 0 2px 8px #633c3940; }
+    :focus-visible { outline: 3px solid #287dab; outline-offset: 3px; }
+    .controls { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-label { margin-right: 3px; font-size: .88rem; color: var(--muted); }
+    .preset { font: inherit; font-size: .9rem; font-weight: 650; color: var(--green); border: 1px solid #b9d6c9; background: #f0f7f2; padding: 5px 11px; border-radius: 7px; cursor: pointer; }
+    .preset[aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
+    .slider { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 12px; }
+    input[type="range"] { width: 100%; margin: 0; accent-color: var(--green); }
+    .settings { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .86rem; margin-top: 9px; }
+    .settings label { display: inline-flex; align-items: center; gap: 5px; }
+    .settings input { accent-color: var(--green); }
+    .help { margin: 8px 0 0; color: var(--muted); font-size: .83rem; }
+    .metrics { padding: 15px 17px; }
+    h2 { margin: 0; font-size: 1.12rem; line-height: 1.4; }
+    .distances { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 11px 0 4px; }
+    .distances div { text-align: center; padding: 5px 2px; border-radius: 7px; background: #edf5ee; }
+    dt { font-size: .8rem; color: var(--muted); }
+    dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 750; font-size: 1.1rem; }
+    .metric { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .metric dt { font-size: .88rem; color: var(--ink); }
+    .metric strong { color: var(--rust); font-size: 1.26rem; }
+    #route-status { min-height: 2.7em; }
+    details { margin-top: 12px; font-size: .86rem; }
+    summary { cursor: pointer; font-weight: 700; color: var(--green); }
+    details p { margin: 5px 0; }
+    @media (max-width: 760px) {
+      main { padding-top: 23px; }
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>三角形的據點要設在哪裡？</h1>
+    <p>據點 P 到三邊一樣遠時，大家走到 P 的平均路程也會最短嗎？</p>
+  </header>
+  <div class="layout">
+    <section class="panel" aria-label="三角形與道路圖">
+      <div class="board">
+        <canvas id="map" aria-label="三角形 ABC、據點 P、周界出發點 Q 及通往據點的路線" role="img"></canvas>
+        <button type="button" id="handle" aria-label="移動據點 P" aria-describedby="move-help"><span>P</span></button>
+      </div>
+      <div class="controls">
+        <div class="row" aria-label="據點位置" role="group">
+          <span class="row-label">把 P 放在</span>
+          <button class="preset" data-point="incenter" type="button" aria-pressed="true">內心 I</button>
+          <button class="preset" data-point="midpoint" type="button" aria-pressed="false">BC 中點</button>
+          <button class="preset" data-point="vertex" type="button" aria-pressed="false">頂點 A</button>
+        </div>
+        <div class="slider">
+          <label for="start">出發點 Q</label><input id="start" type="range" min="0" max="1000" value="210" aria-describedby="move-help">
+        </div>
+        <div class="settings">
+          <label><input id="show-route" type="checkbox" checked>顯示 Q 的最短路線</label>
+          <label><input id="show-circle" type="checkbox">顯示內切圓</label>
+        </div>
+        <p class="help" id="move-help">拖曳 P，或選取 P 後按方向鍵。調整滑桿可沿周界移動 Q。</p>
+      </div>
+    </section>
+    <section class="panel metrics" aria-labelledby="measures">
+      <h2 id="measures">同一個 P，三種比較</h2>
+      <dl class="distances">
+        <div><dt>到 BC</dt><dd id="distance-0"></dd></div>
+        <div><dt>到 CA</dt><dd id="distance-1"></dd></div>
+        <div><dt>到 AB</dt><dd id="distance-2"></dd></div>
+      </dl>
+      <p class="help">上方數字是到三邊所在直線的垂直距離。</p>
+      <dl class="metric"><dt>三條垂直道路的總長</dt><dd id="total"></dd></dl>
+      <dl class="metric"><dt>Q 到 P 的最短路程</dt><dd id="individual"></dd></dl>
+      <dl class="metric"><dt>整個周界的平均最短路程</dt><dd><strong id="average"></strong></dd></dl>
+      <p class="help" id="route-status"></p>
+      <details>
+        <summary>這裡怎麼算？</summary>
+        <p>每條邊各有一個入口，設在 P 的垂足。從 Q 沿周界走到任一入口，順時針或逆時針取較短的一段，再加上入口到 P 的路。三條路線取最短。</p>
+        <p>周界每等長一段取一個代表點，共 1,200 點。平均值假設沿邊每單位長度的人數相同，允許 P 在邊上及道路長度為 0。垂足落在延長線時，這套入口規則無法使用。</p>
+      </details>
+    </section>
+  </div>
+</main>
+<script>
+  const B = { x: 0, y: 0 };
+  const C = { x: 10, y: 0 };
+  const A = { x: 4, y: 4 };
+  const vertices = [B, C, A];
+  const sideNames = ['BC', 'CA', 'AB'];
+  const epsilon = 1e-8;
+  const sampleCount = 1200;
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('map');
+  const ctx = canvas.getContext('2d');
+  const handle = $('handle');
+  const start = $('start');
+  const showRoute = $('show-route');
+  const showCircle = $('show-circle');
+  const presets = [...document.querySelectorAll('.preset')];
+
+  function distance(p, q) {
+    return Math.hypot(p.x - q.x, p.y - q.y);
+  }
+
+  function interpolate(p, q, t) {
+    return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+  }
+
+  let perimeter = 0;
+  const sides = vertices.map((from, index) => {
+    const to = vertices[(index + 1) % vertices.length];
+    const length = distance(from, to);
+    const side = { from, to, length, offset: perimeter };
+    perimeter += length;
+    return side;
+  });
+
+  const incenter = {
+    x: (A.x * sides[0].length + B.x * sides[1].length + C.x * sides[2].length) / perimeter,
+    y: (A.y * sides[0].length + B.y * sides[1].length + C.y * sides[2].length) / perimeter
+  };
+  const points = { incenter, midpoint: interpolate(B, C, 0.5), vertex: A };
+  let point = incenter;
+  let activePreset = 'incenter';
+  let entrances = [];
+  let validEntrances = false;
+  let pointerId = null;
+
+  function project(p, side) {
+    const { from, to, length } = side;
+    return ((p.x - from.x) * (to.x - from.x) + (p.y - from.y) * (to.y - from.y)) / (length * length);
+  }
+
+  function insideTriangle(p) {
+    return sides.every(({ from, to }) => (to.x - from.x) * (p.y - from.y) - (to.y - from.y) * (p.x - from.x) >= -epsilon);
+  }
+
+  function clampToTriangle(p) {
+    if (insideTriangle(p)) return p;
+    return sides.map(side => interpolate(side.from, side.to, Math.max(0, Math.min(1, project(p, side)))))
+      .reduce((nearest, candidate) => distance(p, candidate) < distance(p, nearest) ? candidate : nearest);
+  }
+
+  function wrap(s) {
+    return ((s % perimeter) + perimeter) % perimeter;
+  }
+
+  function atPerimeter(s) {
+    const offset = wrap(s);
+    const side = sides.find(side => offset < side.offset + side.length);
+    return interpolate(side.from, side.to, (offset - side.offset) / side.length);
+  }
+
+  function shortestRoute(s) {
+    let best = { length: Infinity };
+    for (const entrance of entrances) {
+      const forward = wrap(entrance.offset - s);
+      const delta = forward <= perimeter / 2 ? forward : forward - perimeter;
+      const length = Math.abs(delta) + entrance.length;
+      if (length < best.length) best = { entrance, delta, length };
+    }
+    return best;
+  }
+
+  function measurePoint() {
+    entrances = sides.map((side, index) => {
+      const t = project(point, side);
+      const foot = interpolate(side.from, side.to, t);
+      return { foot, t, index, offset: side.offset + t * side.length, length: distance(point, foot) };
+    });
+    validEntrances = entrances.every(({ t }) => t >= -epsilon && t <= 1 + epsilon);
+    entrances.forEach(({ length, index }) => { $('distance-' + index).textContent = length.toFixed(2); });
+    let sum = 0;
+    if (validEntrances) {
+      for (let index = 0; index < sampleCount; index += 1) {
+        sum += shortestRoute(perimeter * (index + 0.5) / sampleCount).length;
+      }
+    }
+    $('total').textContent = validEntrances ? entrances.reduce((total, entrance) => total + entrance.length, 0).toFixed(2) : '—';
+    $('average').textContent = validEntrances ? (sum / sampleCount).toFixed(2) : '—';
+    presets.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.point === activePreset)));
+    draw();
+  }
+
+  function layout() {
+    const { width, height } = canvas.getBoundingClientRect();
+    const scale = Math.min(width / 12, height / 6.25);
+    return { width, height, scale, left: (width - 10 * scale) / 2, base: (height + 4 * scale) / 2 };
+  }
+
+  function draw() {
+    const { width, height, scale, left, base } = layout();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const screen = p => ({ x: left + p.x * scale, y: base - p.y * scale });
+
+    function path(coords, color, lineWidth, dash = [], fill = null) {
+      ctx.beginPath();
+      coords.forEach((p, index) => {
+        const pos = screen(p);
+        if (index === 0) ctx.moveTo(pos.x, pos.y);
+        else ctx.lineTo(pos.x, pos.y);
+      });
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function dot(p, radius, color) {
+      const pos = screen(p);
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, radius, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function label(p, name, dx, dy, color = '#152e2b') {
+      const pos = screen(p);
+      ctx.fillStyle = color;
+      ctx.font = 'bold 15px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, pos.x + dx, pos.y + dy);
+    }
+
+    for (let x = 0; x <= 10; x += 1) path([{ x, y: -0.45 }, { x, y: 4.55 }], '#e7eee6', 1);
+    for (let y = 0; y <= 4; y += 1) path([{ x: -0.45, y }, { x: 10.45, y }], '#e7eee6', 1);
+    path([B, C, A, B], '#315d51', 2.5, [], '#eff6ef');
+
+    if (showCircle.checked) {
+      const center = screen(incenter);
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, incenter.y * scale, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#567b6c';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      dot(incenter, 3.5, '#567b6c');
+      if (distance(point, incenter) > 0.5) label(incenter, 'I', 0, -9);
+    }
+
+    for (const entrance of entrances) {
+      const side = sides[entrance.index];
+      if (entrance.t < -epsilon || entrance.t > 1 + epsilon) {
+        const end = entrance.t < 0 ? side.from : side.to;
+        path([end, entrance.foot], '#6d7873', 1.5, [3, 4]);
+      }
+      path([point, entrance.foot], '#96694d', 2, [5, 5]);
+      dot(entrance.foot, 3.5, '#96694d');
+    }
+
+    const offset = Number(start.value) * perimeter / Number(start.max);
+    const q = atPerimeter(offset);
+    start.setAttribute('aria-valuetext', '沿周界 ' + Math.round(Number(start.value) / 10) + '%');
+    if (validEntrances) {
+      const route = shortestRoute(offset);
+      if (showRoute.checked) {
+        const corners = sides.map(side => ({ point: side.from, along: wrap(route.delta >= 0 ? side.offset - offset : offset - side.offset) }))
+          .filter(corner => corner.along > epsilon && corner.along < Math.abs(route.delta) - epsilon)
+          .sort((first, second) => first.along - second.along);
+        path([q, ...corners.map(corner => corner.point), route.entrance.foot, point], '#137867', 4);
+      }
+      $('individual').textContent = route.length.toFixed(2);
+      $('route-status').textContent = 'Q 這次走 ' + sideNames[route.entrance.index] + ' 上的入口。路程以同一個長度單位表示。';
+    } else {
+      $('individual').textContent = '—';
+      $('route-status').textContent = '有垂足落在邊的延長線上，請移動 P，讓三個入口都回到周界。';
+    }
+    [B, C, A].forEach(vertex => dot(vertex, 4, '#315d51'));
+    label(B, 'B', -13, 17);
+    label(C, 'C', 13, 17);
+    label(A, 'A', 0, -20);
+    dot(q, 5, '#137867');
+    label(q, 'Q', 0, 20, '#137867');
+    const pos = screen(point);
+    handle.style.left = pos.x + 'px';
+    handle.style.top = pos.y + 'px';
+  }
+
+  function movePoint(next) {
+    point = clampToTriangle(next);
+    activePreset = null;
+    measurePoint();
+  }
+
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || pointerId !== null) return;
+    pointerId = event.pointerId;
+    handle.setPointerCapture(pointerId);
+  });
+  handle.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointerId) return;
+    const rect = canvas.getBoundingClientRect();
+    const { scale, left, base } = layout();
+    movePoint({ x: (event.clientX - rect.left - left) / scale, y: (base - event.clientY + rect.top) / scale });
+  });
+  handle.addEventListener('lostpointercapture', () => { pointerId = null; });
+
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  handle.addEventListener('keydown', event => {
+    const arrow = arrows[event.key];
+    if (!arrow) return;
+    event.preventDefault();
+    const [dx, dy] = arrow;
+    const step = event.shiftKey ? 0.25 : 0.08;
+    movePoint({ x: point.x + step * dx, y: point.y + step * dy });
+  });
+
+  presets.forEach(button => button.addEventListener('click', () => {
+    activePreset = button.dataset.point;
+    point = points[activePreset];
+    measurePoint();
+  }));
+  start.addEventListener('input', draw);
+  showRoute.addEventListener('change', draw);
+  showCircle.addEventListener('change', draw);
+  new ResizeObserver(draw).observe(canvas);
+  measurePoint();
+</script>
+</body>
+</html>

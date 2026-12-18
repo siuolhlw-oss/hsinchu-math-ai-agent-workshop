@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用 AI 代理人之前，應該知道的事｜新竹市數學輔導團</title>
+  <style>
+    :root { color-scheme: light; --ink:#152238; --blue:#1945b4; --quiet:#455675; --line:#cbd7ec; --paper:#f3f6fc; --tint:#eaf0ff; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; min-width:280px; background:var(--paper); color:var(--ink); font:1rem/1.6 'Noto Sans TC','Microsoft JhengHei','PingFang TC',system-ui,sans-serif; }
+    button, a { -webkit-tap-highlight-color:transparent; }
+    a { color:var(--blue); }
+    :focus-visible { outline:3px solid #1b51db; outline-offset:3px; }
+    .shell { max-width:1200px; margin:auto; padding:0 clamp(12px,3vw,32px); }
+    .top, .navigation { display:flex; align-items:center; justify-content:space-between; gap:.7rem; padding:.65rem 0; }
+    .top p { margin:0; font-weight:800; font-size:.92rem; }
+    .top-tools, .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+    .control, .action { display:inline-flex; align-items:center; justify-content:center; text-align:center; border:1px solid var(--line); border-radius:4px; padding:.5rem .82rem; color:var(--blue); background:white; line-height:1.35; font-family:inherit; font-size:.92rem; font-weight:750; text-decoration:none; cursor:pointer; }
+    .action.primary, .control[aria-pressed='true'] { background:var(--blue); color:white; border-color:var(--blue); }
+    .control:disabled { opacity:.4; cursor:default; }
+    .stage { position:relative; background:white; border:1px solid var(--line); border-top:5px solid var(--blue); }
+    .stage > .slide { min-height:min(62vw,620px); padding:clamp(22px,6vw,82px); display:grid; align-content:center; gap:clamp(.62rem,2vw,1.15rem); }
+    .stage > .slide.visual { padding:clamp(14px,3vw,36px); }
+    .stage > .slide > h2, .stage > .slide > h1 { margin:0; font-size:clamp(1.65rem,5vw,4.25rem); font-weight:850; line-height:1.15; letter-spacing:-.045em; text-wrap:balance; }
+    .stage > .slide.visual > h2 { font-size:clamp(1.35rem,3.7vw,2.7rem); }
+    .stage > .slide > p { margin:0; max-width:50ch; font-size:clamp(1rem,2.45vw,1.6rem); color:var(--quiet); }
+    .stage > .slide > .brand { color:var(--blue); font-size:clamp(.82rem,2vw,1.1rem); font-weight:780; }
+    .stage > .slide > .annotation { font-size:clamp(.83rem,1.75vw,1.04rem); }
+    .slide .prompt { margin:0; max-width:47ch; padding:.82em 1em; color:var(--ink); border-left:4px solid var(--blue); background:var(--tint); font-size:clamp(1rem,2.3vw,1.5rem); }
+    .simple-list { list-style:none; margin:0; padding:0; display:grid; gap:.45rem; }
+    .simple-list li { padding:.43rem 0; border-top:1px solid var(--line); font-size:clamp(.94rem,2vw,1.28rem); }
+    .showcase li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.55rem; align-items:center; }
+    .comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,2vw,1.25rem); }
+    .contrast-box { min-width:0; border-top:3px solid var(--blue); background:var(--paper); padding:clamp(.7rem,2.6vw,1.5rem); }
+    .contrast-box h3 { color:var(--blue); margin:0 0 .4rem; font-size:clamp(.95rem,2vw,1.22rem); }
+    .contrast-box p { margin:0; font-size:clamp(1rem,2.45vw,1.34rem); }
+    .navigation output { font-size:.88rem; color:var(--quiet); font-variant-numeric:tabular-nums; }
+    dialog { width:min(calc(100% - 22px),42rem); max-height:85vh; border:1px solid var(--line); color:var(--ink); background:white; padding:clamp(.8rem,4vw,1.6rem); }
+    dialog::backdrop { background:#14263c9c; }
+    dialog header { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin-bottom:.75rem; }
+    dialog h2 { margin:0; font-size:1.25rem; }
+    dialog form { margin:0; }
+    #contents ol { margin:0; padding-inline-start:2rem; }
+    #contents li { padding:.19rem 0; }
+    .standalone-icon { position:relative; display:block; color:currentColor; width:1.64rem; height:1.55rem; }
+    .standalone-icon.file { border:2px solid; border-radius:2px; width:1.18rem; }
+    .standalone-icon.file::after { content:'‹›'; position:absolute; font-size:.75rem; font-weight:800; left:.09rem; top:.11rem; }
+    .standalone-icon.server { border:2px solid; border-radius:2px; height:.64rem; box-shadow:0 .82rem 0 -2px var(--tint),0 .82rem 0 0 currentColor; transform:translateY(-.42rem); }
+    .standalone-icon.link::before, .standalone-icon.link::after { content:''; position:absolute; border:2px solid; border-radius:.36rem; width:.82rem; height:.55rem; transform:rotate(-40deg); }
+    .standalone-icon.link::before { left:0; top:.67rem; }
+    .standalone-icon.link::after { right:0; top:.26rem; }
+    .standalone-icon.check { text-align:center; width:auto; height:auto; font-weight:850; }
+    .subview:focus-visible { outline-offset:2px; }
+    .slide [data-fragment] { min-width:0; }
+    @media (min-width:681px) {
+      .stage > .slide { min-height:min(620px, max(0px, calc(100svh - 115px))); }
+    }
+    @media (min-width:681px) and (max-height:800px) {
+      .top, .navigation { padding-block:.48rem; }
+      .stage > .slide { padding-block:clamp(18px,5vh,38px); }
+      .stage > .slide.visual { padding-block:clamp(10px,2vh,18px); }
+      #p13 #workshop-variants .sample { min-height:clamp(18.5rem,46vw,27.5rem); }
+      #p16 #workshop-storage-comparison { padding-block:.75rem; }
+      #p16 #workshop-storage-comparison .case { margin-top:.55rem; padding-block:.55rem; }
+      #p16 #workshop-storage-comparison .monitor { min-height:3.8rem; }
+    }
+    @media (max-width:680px) {
+      .stage > .slide { min-height:60vh; }
+      .comparison { grid-template-columns:minmax(0,1fr); }
+      .showcase li { grid-template-columns:minmax(0,1fr); }
+      .showcase li .action { justify-self:start; }
+      .top p { font-size:.78rem; }
+      .control, .action { min-height:42px; }
+      .navigation { position:sticky; bottom:0; z-index:2; background:var(--paper); }
+      #p06 #workshop-markup-comparison .head { padding-block:.48rem; }
+      #p06 #workshop-markup-comparison :is(.source,.output) { padding-block:.48rem; }
+      #p06 #workshop-markup-comparison .label { margin-bottom:.33rem; }
+      #p06 #workshop-markup-comparison .render-title { margin-bottom:.3rem; }
+      #p06 #workshop-markup-comparison .rendered p { line-height:1.45; }
+      #p06 #workshop-markup-comparison pre { font-size:.83rem; line-height:1.43; }
+    }
+    @media print { .top,.navigation { display:none; } .stage { border:0; } .stage > .slide[hidden] { display:grid !important; } .stage > .slide { min-height:0; break-after:page; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top"><p>新竹市數學輔導團</p><nav class="top-tools" aria-label="研習工具"><a class="control" href="workshop-cases.html">成果歷程</a><button class="control" type="button" data-dialog="contents">目錄</button></nav></header>
+    <main class="stage" id="deck" aria-label="研習簡報">
+      <section id="p01" class="slide">
+        <p class="brand">新竹市數學輔導團｜線上研習</p>
+        <h1>用 AI 代理人之前，<br>應該知道的事</h1>
+        <p>先懂基本概念，才知道怎麼交代、怎麼驗收。</p>
+      </section>
+      <section id="p02" class="slide" hidden>
+        <h2>AI 代理人能幫我做什麼</h2>
+        <ul class="simple-list showcase">
+          <li><strong>出題與試卷排版</strong><a class="action" href="https://siuolhlw-oss.github.io/triangle-geometry-8/?v=3fc96b4">看四題排版試作</a></li>
+          <li><strong>把教學疑問做成互動教材</strong><a class="action" href="incenter-workshop.html">玩「內心」教材</a></li>
+          <li><strong>把科展過程做成網站</strong><a class="action" href="https://siuolhlw-oss.github.io/menace-research-journey/">看超級九宮格</a></li>
+          <li><strong>當我的小秘書</strong><button class="action" type="button" data-dialog="secretary">看小秘書怎麼回報</button></li>
+          <li><strong>做成可以查詢和找調課的課表</strong><a class="action" href="https://siuolhlw-oss.github.io/lunbei-timetable/">開啟課表</a></li>
+          <li><span><strong>做網頁簡報</strong>｜就是正在看的這一份。</span></li>
+        </ul>
+      </section>
+      <section id="p03" class="slide" hidden>
+        <h2>同一個「內心」，兩種交代</h2>
+        <div class="comparison"><div class="contrast-box"><h3>生成式 AI</h3><p>幫我想一段教法，讓學生分清等距和平均路程。</p></div><div class="contrast-box"><h3>AI 代理人</h3><p>做一個能拖動據點、比較距離的網頁，開起來檢查。</p></div></div>
+        <p class="annotation">為什麼要等距？如果大家平均走得短更重要，還會選內心嗎？</p>
+        <div class="actions"><a class="action primary" href="incenter-workshop.html">打開互動教材</a></div>
+      </section>
+      <section id="p04" class="slide" hidden>
+        <h2>先把靈感說下來</h2>
+        <div class="comparison"><div class="contrast-box"><h3>原本怎麼說</h3><p>「我現在目前就是把我的想法就丟給你幫我彙整用M D的語法一頁一頁的幫我呈現應該有有的資訊」</p></div><div class="contrast-box"><h3>整理後</h3><p>「請把我的想法整理成逐頁 Markdown，每頁先寫一句要講的重點。」</p></div></div>
+      </section>
+      <section id="p05" class="slide" hidden>
+        <h2>手上有件急事？先丟給 AI 試試看</h2>
+        <blockquote class="prompt">請在聊天室說出一件你急著完成的數學教學工作，以及最後要拿到的文件或檔案。</blockquote>
+        <p class="annotation">講師選一件現場操作。完成後，請提出需求的老師一起打開成果驗收。</p>
+      </section>
+      <section id="p06" class="slide visual" hidden><h2>同一段內容，兩種寫法</h2><div data-fragment><style>
+  #workshop-markup-comparison {
+    color-scheme: light dark;
+    --page: light-dark(#ffffff, #151e2a);
+    --source: light-dark(#f0f3f8, #202c3c);
+    --ink: light-dark(#17243a, #ecf2fb);
+    --muted: light-dark(#44536b, #b9c7dc);
+    --line: light-dark(#cbd6e5, #41516a);
+    --accent: light-dark(#1948bd, #96beff);
+    --interaction: light-dark(#eaf1ff, #263e63);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.75rem, 2vw, 1.25rem);
+    max-width: 63rem;
+    margin: 0 auto;
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+    text-align: start;
+    color: var(--ink);
+  }
+  #workshop-markup-comparison * { box-sizing: border-box; }
+  #workshop-markup-comparison .column { min-width: 0; background: var(--page); border: 1px solid var(--line); border-top: 4px solid var(--accent); }
+  #workshop-markup-comparison .head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; padding: .95rem clamp(.85rem, 2.5vw, 1.4rem) .8rem; }
+  #workshop-markup-comparison .head h2 { margin: 0; font-size: clamp(1.28rem, 3vw, 1.8rem); font-weight: 780; line-height: 1.2; letter-spacing: -.032em; }
+  #workshop-markup-comparison .extension { color: var(--muted); font-family: 'Consolas', 'SFMono-Regular', monospace; font-size: .9rem; }
+  #workshop-markup-comparison .source, #workshop-markup-comparison .output { padding: .8rem clamp(.85rem, 2.5vw, 1.4rem) 1rem; border-top: 1px solid var(--line); }
+  #workshop-markup-comparison .source { background: var(--source); min-height: 11.7rem; }
+  #workshop-markup-comparison .output { min-height: 10rem; }
+  #workshop-markup-comparison .label { margin: 0 0 .55rem; font-size: .82rem; letter-spacing: .04em; font-weight: 740; color: var(--muted); }
+  #workshop-markup-comparison pre { margin: 0; font: .89rem/1.65 'Cascadia Mono', 'Consolas', 'SFMono-Regular', 'Microsoft JhengHei', monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  #workshop-markup-comparison code { font: inherit; }
+  #workshop-markup-comparison .syntax { color: var(--accent); }
+  #workshop-markup-comparison .render-title { margin: 0 0 .48rem; font-size: clamp(1.13rem, 2.4vw, 1.34rem); line-height: 1.35; }
+  #workshop-markup-comparison .rendered p { margin: 0; font-size: .98rem; line-height: 1.6; }
+  #workshop-markup-comparison .rendered p + p { margin-top: .35rem; }
+  #workshop-markup-comparison details { background: var(--interaction); border: 1px solid var(--line); max-width: 23rem; }
+  #workshop-markup-comparison summary { padding: .43rem .65rem; color: var(--accent); font-weight: 700; }
+  #workshop-markup-comparison details p { margin: 0; padding: 0 .65rem .55rem; }
+  @media (max-width: 34rem) {
+    #workshop-markup-comparison { grid-template-columns: minmax(0, 1fr); }
+    #workshop-markup-comparison .source, #workshop-markup-comparison .output { min-height: 0; }
+  }
+</style>
+
+<section id="workshop-markup-comparison" lang="zh-Hant-TW" aria-label="Markdown 和 HTML 的原始寫法與渲染結果">
+  <section class="column" aria-labelledby="workshop-md-heading">
+    <header class="head"><h2 id="workshop-md-heading">Markdown</h2><span class="extension">.md</span></header>
+    <section class="source" aria-labelledby="workshop-md-source">
+      <h3 class="label" id="workshop-md-source">原始寫法</h3>
+      <pre><code><span class="syntax">###</span> 三角形的內心
+
+到三邊的距離有什麼共同點？
+
+<span class="syntax">**</span>到三邊的垂直距離相等。<span class="syntax">**</span></code></pre>
+    </section>
+    <section class="output" aria-labelledby="workshop-md-output">
+      <h3 class="label" id="workshop-md-output">渲染結果</h3>
+      <div class="rendered">
+        <h3 class="render-title">三角形的內心</h3>
+        <p>到三邊的距離有什麼共同點？</p>
+        <p><strong>到三邊的垂直距離相等。</strong></p>
+      </div>
+    </section>
+  </section>
+
+  <section class="column" aria-labelledby="workshop-html-heading">
+    <header class="head"><h2 id="workshop-html-heading">HTML</h2><span class="extension">.html</span></header>
+    <section class="source" aria-labelledby="workshop-html-source">
+      <h3 class="label" id="workshop-html-source">原始寫法</h3>
+      <pre><code><span class="syntax">&lt;h3&gt;</span>三角形的內心<span class="syntax">&lt;/h3&gt;</span>
+<span class="syntax">&lt;details&gt;</span>
+  <span class="syntax">&lt;summary&gt;</span>到三邊的距離有什麼共同點？<span class="syntax">&lt;/summary&gt;</span>
+  <span class="syntax">&lt;p&gt;</span>到三邊的垂直距離相等。<span class="syntax">&lt;/p&gt;</span>
+<span class="syntax">&lt;/details&gt;</span></code></pre>
+    </section>
+    <section class="output" aria-labelledby="workshop-html-output">
+      <h3 class="label" id="workshop-html-output">渲染結果</h3>
+      <div class="rendered">
+        <h3 class="render-title">三角形的內心</h3>
+        <details>
+          <summary>到三邊的距離有什麼共同點？</summary>
+          <p>到三邊的垂直距離相等。</p>
+        </details>
+      </div>
+    </section>
+  </section>
+</section></div></section>
+      <section id="p07" class="slide" hidden>
+        <h2>什麼時候用 HTML 呈現成果？</h2><p>讓成果能點、能切換、能操作。</p>
+        <div class="actions"><a class="action primary" href="https://www.youtube.com/watch?v=BhHMGRcbPkQ" target="_blank" rel="noopener">播放 HTML 說明影片</a></div>
+      </section>
+      <section id="p08" class="slide visual" hidden><div data-fragment data-title="Skill｜把磨合好的做法留下來"><style>
+  #workshop-skill-slide {
+    color-scheme: light;
+    --paper: #f7f9ff;
+    --ink: #152238;
+    --muted: #455675;
+    --blue: #1945b4;
+    --line: #c8d5eb;
+    --code: #ecf2ff;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4.2vw, 3.2rem);
+    max-width: 63rem;
+    min-height: clamp(20rem, 43vw, 29rem);
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: clamp(1.2rem, 5vw, 3.8rem);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--blue);
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  }
+  #workshop-skill-slide h2 { margin: 0; font-weight: 850; font-size: clamp(1.95rem, 4.9vw, 3.5rem); letter-spacing: -.045em; line-height: 1.14; }
+  #workshop-skill-slide .lesson { margin: 0 0 .9rem; color: var(--blue); font-size: .92rem; font-weight: 780; letter-spacing: .065em; }
+  #workshop-skill-slide .summary { margin: .9rem 0 0; color: var(--muted); max-width: 27ch; font-size: clamp(.98rem, 2vw, 1.14rem); line-height: 1.6; }
+  #workshop-skill-slide .file-card { min-width: 0; background: var(--code); border: 1px solid var(--line); }
+  #workshop-skill-slide .file-header { padding: .65rem clamp(.65rem, 2vw, 1rem); border-bottom: 1px solid var(--line); font: 750 .86rem/1.4 'Cascadia Mono', Consolas, monospace; color: var(--blue); }
+  #workshop-skill-slide pre { padding: clamp(.85rem, 2.4vw, 1.45rem); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: clamp(.87rem, 1.8vw, 1.035rem)/1.78 'Cascadia Mono', Consolas, 'Microsoft JhengHei', monospace; }
+  #workshop-skill-slide code { font: inherit; }
+  #workshop-skill-slide .syntax { color: var(--blue); font-weight: 700; }
+  @media (max-width: 36rem) {
+    #workshop-skill-slide { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  }
+</style>
+
+<section id="workshop-skill-slide" lang="zh-Hant-TW" aria-labelledby="workshop-skill-title">
+  <div>
+    <p class="lesson">Skill</p>
+    <h2 id="workshop-skill-title">把磨合好的<br>做法留下來。</h2>
+    <p class="summary">下次做網頁簡報，代理人可以照這套流程接手。</p>
+  </div>
+  <div class="file-card" aria-labelledby="workshop-skill-file">
+    <div class="file-header" id="workshop-skill-file">SKILL.md</div>
+    <pre><code><span class="syntax">#</span> 網頁簡報製作流程
+
+<span class="syntax">1.</span> 逐頁確認 Markdown 頁序。
+<span class="syntax">2.</span> 渲染一頁樣張，確認版型。
+<span class="syntax">3.</span> 依確認結果製作整份簡報。</code></pre>
+  </div>
+</section></div></section>
+      <section id="p09" class="slide" hidden><h2>什麼是渲染？</h2><p>把原本的文字和版面設定變成螢幕上看得見的畫面。</p><div class="actions"><a class="action" href="#p06">回看原始寫法與渲染結果</a></div></section>
+      <section id="p10" class="slide" hidden><h2>Grill Me：一次確認一個決定</h2><div class="actions"><a class="action primary" href="https://www.youtube.com/watch?v=aR97E7aKEgg" target="_blank" rel="noopener">播放 Grill Me 中文影片</a></div></section>
+      <section id="p11" class="slide" hidden><h2>Grill Me 的三個重點</h2><ul class="simple-list"><li><strong>一次只問一題。</strong> 等你答完，再往下問。</li><li><strong>每題給建議。</strong> AI 可以建議，最後是人決定。</li><li><strong>確認需求再動手。</strong> 達成共識後再開始製作。</li></ul></section>
+      <section id="p12" class="slide" hidden><h2>先看一頁樣張</h2><blockquote class="prompt">先做一頁樣張給我看，電腦左右並排，手機直式改成上下排列。等我確認後，再做整份。</blockquote></section>
+      <section id="p13" class="slide visual" hidden>
+        <h2>同一頁，三種樣式給你挑</h2>
+        <div class="actions" aria-label="選擇樣張"><button class="control" type="button" data-style="冷白鈷藍" aria-pressed="true">冷白鈷藍</button><button class="control" type="button" data-style="深墨電藍" aria-pressed="false">深墨電藍</button><button class="control" type="button" data-style="暖白朱紅" aria-pressed="false">暖白朱紅</button></div>
+        <div data-fragment><style>
+  #workshop-variants .sample {
+    box-sizing: border-box;
+    min-height: clamp(20rem, 48vw, 29rem);
+    padding: clamp(1.4rem, 4.7vw, 3.6rem);
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+    display: grid;
+    align-content: center;
+    gap: clamp(.8rem, 2.1vw, 1.5rem);
+    overflow-wrap: anywhere;
+  }
+  #workshop-variants .sample h2 {
+    margin: 0;
+    font-size: clamp(1.85rem, 5.05vw, 3.75rem);
+    font-weight: 850;
+    line-height: 1.14;
+    letter-spacing: -.045em;
+  }
+  #workshop-variants .sample p { margin: 0; line-height: 1.55; font-size: clamp(.94rem, 2.2vw, 1.25rem); }
+  #workshop-variants .sample .lesson { font-size: .79rem; letter-spacing: .095em; font-weight: 750; }
+  #workshop-variants .sample strong { font-weight: 780; }
+  #workshop-variants .cobalt { background: #f7f9ff; color: #152238; border: 1px solid #cbd6eb; border-top: 6px solid #194bd5; }
+  #workshop-variants .cobalt .lesson, #workshop-variants .cobalt strong { color: #1945b4; }
+  #workshop-variants .cobalt .body { display: grid; grid-template-columns: 1.23fr .77fr; align-items: center; gap: clamp(1rem, 4vw, 2.5rem); }
+  #workshop-variants .cobalt .flow { list-style: none; padding: 0; margin: 0; align-self: stretch; display: grid; align-content: center; }
+  #workshop-variants .cobalt .flow li { padding: .65rem 0; border-bottom: 1px solid #cbd6eb; font-size: clamp(.94rem, 1.65vw, 1.14rem); }
+  #workshop-variants .cobalt .flow li:first-child { border-top: 1px solid #cbd6eb; }
+  #workshop-variants .cobalt .flow span { display: block; font-size: .82em; color: #4a5d7e; }
+  #workshop-variants .cobalt .takeaway { max-width: 48ch; }
+  #workshop-variants .ink { background: #101a28; color: #f3f7ff; border: 1px solid #2e3e56; }
+  #workshop-variants .ink h2 strong, #workshop-variants .ink .lesson { color: #8ec9fe; }
+  #workshop-variants .ink .flow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .8rem; margin: 0; }
+  #workshop-variants .ink .flow div { border-top: 2px solid #607899; padding: .55rem 0; }
+  #workshop-variants .ink .flow dd { margin: 0; font-size: clamp(.9rem, 1.8vw, 1.15rem); color: #bfcde3; }
+  #workshop-variants .ink .flow dt { font-weight: 750; }
+  #workshop-variants .ink .flow::before { content: '→'; grid-column: 2; grid-row: 1; color: #8ec9fe; font-family: ui-monospace, monospace; }
+  #workshop-variants .ink .flow div:first-child { grid-column: 1; grid-row: 1; }
+  #workshop-variants .ink .flow div:last-child { grid-column: 3; grid-row: 1; }
+  #workshop-variants .warm { background: #fbf8ef; color: #272019; border: 1px solid #dbcfc1; border-left: 7px solid #a22c22; }
+  #workshop-variants .warm h2 { font-family: 'Noto Serif TC', 'PMingLiU', 'Songti TC', serif; font-weight: 750; letter-spacing: -.02em; }
+  #workshop-variants .warm .lesson { color: #96291f; }
+  #workshop-variants .warm blockquote { margin: 0; padding: .9rem 0 0; border-top: 1px solid #b3a08a; max-width: 48ch; }
+  #workshop-variants .warm blockquote strong { color: #96291f; }
+  @media (max-width: 490px) {
+    #workshop-variants .sample { min-height: 23rem; }
+    #workshop-variants .cobalt .body { grid-template-columns: 1fr; gap: .75rem; }
+    #workshop-variants .cobalt .flow { grid-template-columns: 1fr 1fr; column-gap: .8rem; }
+    #workshop-variants .cobalt .flow li { border-top: 1px solid #cbd6eb; }
+  }
+</style>
+
+<div id="workshop-variants" class="viz-carousel" lang="zh-Hant-TW" aria-label="研習簡報版型比較" data-previous-label="上一種版型" data-next-label="下一種版型">
+  <section data-variant="冷白鈷藍" aria-label="冷白鈷藍">
+    <article class="sample cobalt" aria-label="冷白鈷藍的簡報樣張">
+      <p class="lesson">前台與後台</p>
+      <div class="body">
+        <h2>登入畫面做出來了。<br>驗證在哪裡？</h2>
+        <ul class="flow" aria-label="前台與後台分工">
+          <li><strong>前台</strong><span>顯示登入表單</span></li>
+          <li><strong>後台</strong><span>驗證身分與權限</span></li>
+        </ul>
+      </div>
+      <p class="takeaway">一位老師用 Gemini 做登入頁，密碼跟著前台程式送進了瀏覽器。</p>
+    </article>
+  </section>
+  <section data-variant="深墨電藍" aria-label="深墨電藍" hidden>
+    <article class="sample ink" aria-label="深墨電藍的簡報樣張">
+      <p class="lesson">前台與後台</p>
+      <h2>登入畫面做出來了。<br><strong>驗證在哪裡？</strong></h2>
+      <p>一位老師用 Gemini 做登入頁，密碼跟著前台程式送進了瀏覽器。</p>
+      <dl class="flow" aria-label="前台與後台分工">
+        <div><dt>前台</dt><dd>顯示登入表單</dd></div>
+        <div><dt>後台</dt><dd>驗證身分與權限</dd></div>
+      </dl>
+    </article>
+  </section>
+  <section data-variant="暖白朱紅" aria-label="暖白朱紅" hidden>
+    <article class="sample warm" aria-label="暖白朱紅的簡報樣張">
+      <p class="lesson">前台與後台</p>
+      <h2>登入畫面做出來了。<br>驗證在哪裡？</h2>
+      <p>一位老師用 Gemini 做登入頁，密碼跟著前台程式送進了瀏覽器。</p>
+      <blockquote><p>前台顯示表單，<strong>後台驗證身分與權限</strong>。</p></blockquote>
+    </article>
+  </section>
+</div></div>
+      </section>
+      <section id="p14" class="slide visual" hidden><h2>一張票送出後，誰在處理？</h2><div data-fragment><style>
+  .workshop-backend-flow {
+    --ink: light-dark(#17243a, #edf4ff);
+    --muted: light-dark(#4b5d76, #bac9df);
+    --line: light-dark(#cbd7ea, #415472);
+    --paper: light-dark(#f8faff, #172235);
+    --surface: light-dark(#fff, #21304a);
+    --blue: light-dark(#1945b4, #a9cbff);
+    --tint: light-dark(#e8efff, #2a4268);
+    color-scheme: light dark;
+    display: grid;
+    gap: .85rem;
+    max-width: 66rem;
+    margin: 0 auto;
+    text-align: start;
+    color: var(--ink);
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  }
+  .workshop-backend-flow * { box-sizing: border-box; }
+  .workshop-backend-flow figure { margin: 0; padding: clamp(.85rem, 2.7vw, 1.65rem); border: 1px solid var(--line); background: var(--paper); }
+  .workshop-backend-flow .title { margin: 0 0 1rem; font-size: clamp(1.09rem, 3vw, 1.47rem); font-weight: 800; letter-spacing: -.025em; }
+  .workshop-backend-flow .route { display: grid; grid-template-columns: minmax(0, 1fr) minmax(68px, .7fr) minmax(0, 1fr) minmax(68px, .7fr) minmax(0, 1fr); align-items: start; gap: .35rem; }
+  .workshop-backend-flow .login .route { max-width: 41rem; grid-template-columns: minmax(0, 1fr) minmax(95px, .78fr) minmax(0, 1fr); }
+  .workshop-backend-flow .item { min-width: 0; display: grid; justify-items: center; gap: .14rem; text-align: center; }
+  .workshop-backend-flow .name { margin: .32rem 0 0; font-size: 1rem; font-weight: 800; }
+  .workshop-backend-flow .where { margin: 0; color: var(--muted); font-size: .79rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .workshop-backend-flow .connector { display: grid; place-items: center; gap: .25rem; padding-top: 1.22rem; color: var(--blue); text-align: center; font-size: .8rem; font-weight: 750; }
+  .workshop-backend-flow .shaft { width: calc(100% - .65rem); position: relative; border-top: 1.5px solid var(--blue); }
+  .workshop-backend-flow .shaft::after { position: absolute; right: 0; top: -.28rem; content: ''; width: .48rem; height: .48rem; border-top: 1.5px solid var(--blue); border-right: 1.5px solid var(--blue); transform: rotate(45deg); }
+  .workshop-backend-flow .sketch { width: 5.8rem; height: 3.65rem; background: var(--surface); border: 1px solid var(--line); }
+  .workshop-backend-flow .browser { padding: .7rem .55rem .3rem; border-top: .5rem solid var(--line); display: grid; align-content: start; gap: .28rem; }
+  .workshop-backend-flow .browser span { display: block; height: .35rem; background: var(--tint); }
+  .workshop-backend-flow .browser span:last-child { width: 52%; background: var(--blue); opacity: .7; }
+  .workshop-backend-flow .server { padding: .45rem; display: grid; gap: .28rem; }
+  .workshop-backend-flow .server span { display: block; border: 1px solid var(--line); background: var(--tint); padding: .16rem; }
+  .workshop-backend-flow .server span::before { content: ''; display: block; width: .23rem; height: .23rem; background: var(--blue); border-radius: 50%; }
+  .workshop-backend-flow .database { position: relative; border-radius: 52% / 19%; }
+  .workshop-backend-flow .database::before, .workshop-backend-flow .database::after { content: ''; position: absolute; inset: 0 -1px auto; height: 1.1rem; border: 1px solid var(--line); background: var(--tint); border-radius: 50%; }
+  .workshop-backend-flow .database::after { inset: .85rem -1px auto; background: transparent; height: 1.45rem; border-color: transparent transparent var(--line); }
+  .workshop-backend-flow .return { display: flex; align-items: center; gap: .48rem; margin: .85rem 0 0; padding-top: .65rem; border-top: 1px solid var(--line); color: var(--blue); font-size: .9rem; font-weight: 750; }
+  .workshop-backend-flow .return span { font-size: 1.25rem; line-height: 1; }
+  @media (max-width: 34rem) {
+    .workshop-backend-flow .route, .workshop-backend-flow .login .route { grid-template-columns: minmax(0, 1fr); gap: .36rem; }
+    .workshop-backend-flow .item { grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .8rem; justify-items: start; text-align: start; }
+    .workshop-backend-flow .sketch { grid-row: span 2; width: 5.5rem; }
+    .workshop-backend-flow .name { align-self: end; margin: 0; }
+    .workshop-backend-flow .connector { grid-template-columns: 5.6rem minmax(0, 1fr); column-gap: .8rem; place-items: center start; padding-top: 0; }
+    .workshop-backend-flow .shaft { width: 1.15rem; transform: rotate(90deg); justify-self: center; }
+  }
+</style><div class="workshop-backend-flow" lang="zh-Hant-TW"><figure aria-labelledby="workshop-vote-flow-title">
+    <figcaption class="title" id="workshop-vote-flow-title">〈三花之戰〉｜一張票怎麼送出去？</figcaption>
+    <div class="route">
+      <div class="item">
+        <div class="sketch browser" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="name">前台</p><p class="where">學生的瀏覽器 · 投票畫面</p>
+      </div>
+      <div class="connector"><span class="shaft" aria-hidden="true"></span><span>透過 API 送出選項</span></div>
+      <div class="item">
+        <div class="sketch server" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="name">後台</p><p class="where">Cloudflare Worker · 收票與統計</p>
+      </div>
+      <div class="connector"><span class="shaft" aria-hidden="true"></span><span>寫入、讀取票數</span></div>
+      <div class="item">
+        <div class="sketch database" aria-hidden="true"></div>
+        <p class="name">資料庫</p><p class="where">Cloudflare D1 · 儲存投票資料</p>
+      </div>
+    </div>
+    <p class="return"><span aria-hidden="true">↶</span> 後台把票數送回前台，學生就看得到結果。</p>
+  </figure></div></div><div class="actions"><a class="action" href="https://mathruffian-dot.github.io/sanhua-vote/class/">看〈三花之戰〉課堂版</a></div></section>
+      <section id="p15" class="slide visual" hidden>
+        <h2>登入畫面做出來了，密碼放在哪裡？</h2>
+        <div class="actions" aria-label="登入方式"><button class="control" type="button" data-login="front" aria-pressed="true">瀏覽器自己比對</button><button class="control" type="button" data-login="back" aria-pressed="false">交給後台驗證</button></div>
+        <div class="subview" data-login-view="front"><style>
+  #workshop-local-login {
+    color-scheme: light dark;
+    --ink: light-dark(#17243a, #f1f6ff);
+    --muted: light-dark(#4b5d76, #c1cfe3);
+    --line: light-dark(#cbd7ea, #425472);
+    --paper: light-dark(#f8faff, #182438);
+    --surface: light-dark(#fff, #21314c);
+    --blue: light-dark(#1945b4, #aecfff);
+    --tint: light-dark(#e8efff, #2b436b);
+    --alert: light-dark(#8c3028, #ffb9aa);
+    --alert-fill: light-dark(#fcece8, #462b31);
+    box-sizing: border-box;
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 3.7vw, 2rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font: 1rem/1.55 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  }
+  #workshop-local-login * { box-sizing: border-box; }
+  #workshop-local-login .title { margin: 0 0 1rem; font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1.26; font-weight: 800; letter-spacing: -.035em; }
+  #workshop-local-login .flow { display: grid; grid-template-columns: minmax(116px, .53fr) minmax(90px, .43fr) minmax(0, 1.65fr); gap: clamp(.6rem, 1.7vw, 1.4rem); align-items: center; }
+  #workshop-local-login .files { border: 1px solid var(--line); background: var(--surface); padding: .72rem; }
+  #workshop-local-login h3 { margin: 0; font-size: .98rem; line-height: 1.38; }
+  #workshop-local-login .file { display: block; margin-top: .4rem; padding: .19rem .38rem; background: var(--tint); color: var(--blue); font-family: 'Cascadia Mono', Consolas, monospace; font-size: .81rem; }
+  #workshop-local-login .send { display: grid; align-items: center; gap: .35rem; text-align: center; font-size: .79rem; font-weight: 750; color: var(--blue); }
+  #workshop-local-login .arrow { display: block; border-top: 1.5px solid var(--blue); position: relative; }
+  #workshop-local-login .arrow::after { content: ''; position: absolute; right: 0; top: -.28rem; width: .48rem; height: .48rem; border-top: 1.5px solid var(--blue); border-right: 1.5px solid var(--blue); transform: rotate(45deg); }
+  #workshop-local-login .browser { border: 1px solid var(--line); background: var(--surface); }
+  #workshop-local-login .browser > h3 { background: var(--tint); border-bottom: 1px solid var(--line); padding: .5rem .7rem; }
+  #workshop-local-login .parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; padding: .65rem; }
+  #workshop-local-login .part { padding: .65rem .55rem; border: 1px solid var(--line); }
+  #workshop-local-login .part p { margin: .4rem 0 0; font-size: .84rem; color: var(--muted); }
+  #workshop-local-login .part .bar { display: block; margin-top: .44rem; width: 100%; height: .34rem; background: var(--tint); }
+  #workshop-local-login .part .bar:last-child { width: 59%; background: var(--blue); opacity: .68; }
+  #workshop-local-login .local-data { background: var(--alert-fill); color: var(--alert); }
+  #workshop-local-login .local-data ul { margin: .4rem 0 0; padding-inline-start: 1.2em; font-size: .85rem; }
+  #workshop-local-login .takeaway { margin: .85rem 0 0; font-weight: 760; color: var(--alert); }
+  @media (max-width: 37rem) {
+    #workshop-local-login .flow { grid-template-columns: minmax(0, 1fr); }
+    #workshop-local-login .files { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    #workshop-local-login .file { margin: 0; }
+    #workshop-local-login .send { grid-template-columns: 2rem minmax(0, 1fr); text-align: start; }
+    #workshop-local-login .arrow { width: 1rem; transform: rotate(90deg); justify-self: center; }
+  }
+</style>
+
+<figure id="workshop-local-login" lang="zh-Hant-TW" aria-labelledby="workshop-local-login-title">
+  <figcaption class="title" id="workshop-local-login-title">只有前台的登入：密碼跟著網頁送出去了</figcaption>
+  <div class="flow">
+    <div class="files">
+      <h3>網站提供的檔案</h3>
+      <span class="file">HTML</span>
+      <span class="file">JavaScript</span>
+    </div>
+    <div class="send"><span class="arrow" aria-hidden="true"></span><span>開啟網頁時送出</span></div>
+    <section class="browser" aria-labelledby="workshop-browser-title">
+      <h3 id="workshop-browser-title">訪客的瀏覽器</h3>
+      <div class="parts">
+        <div class="part">
+          <h3>畫面上看見</h3>
+          <p>登入表單</p>
+          <span class="bar" aria-hidden="true"></span><span class="bar" aria-hidden="true"></span>
+        </div>
+        <div class="part local-data">
+          <h3>也一起收到</h3>
+          <ul><li>比對密碼的程式</li><li>寫在程式裡的密碼</li></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="takeaway">按下登入後，結果由訪客的瀏覽器自己判斷。</p>
+</figure></div><div class="subview" data-login-view="back" hidden><div class="workshop-backend-flow" lang="zh-Hant-TW"><figure class="login" aria-labelledby="workshop-login-flow-title">
+    <figcaption class="title" id="workshop-login-flow-title">登入頁｜在哪裡驗證？</figcaption>
+    <div class="route">
+      <div class="item">
+        <div class="sketch browser" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="name">前台顯示表單</p><p class="where">讓使用者輸入登入資料</p>
+      </div>
+      <div class="connector"><span class="shaft" aria-hidden="true"></span><span>送出登入請求</span></div>
+      <div class="item">
+        <div class="sketch server" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="name">後台驗證</p><p class="where">確認身分與權限</p>
+      </div>
+    </div>
+    <p class="return"><span aria-hidden="true">↶</span> 後台把驗證結果回傳給前台。</p>
+  </figure></div></div>
+        <p class="annotation">匿名 Gemini 案例。登入的身分和權限交給後台驗證。</p>
+      </section>
+      <section id="p16" class="slide visual" hidden><div data-fragment data-title="同一個網址，資料存在哪裡？"><style>
+  #workshop-storage-comparison {
+    color-scheme: light dark;
+    --ink: light-dark(#17243a, #edf4ff);
+    --quiet: light-dark(#455875, #b8c8df);
+    --line: light-dark(#cad7ea, #425773);
+    --paper: light-dark(#f7faff, #182437);
+    --screen: light-dark(#fff, #21324d);
+    --blue: light-dark(#1945b4, #aecfff);
+    --blue-bg: light-dark(#e8efff, #293f64);
+    --device: light-dark(#dbe5f5, #3c5270);
+    --good: light-dark(#15583e, #bcf0d6);
+    --good-bg: light-dark(#e1f3e9, #243f38);
+    box-sizing: border-box;
+    max-width: 66rem;
+    margin: 0 auto;
+    padding: clamp(.8rem, 3.3vw, 1.8rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font: 1rem/1.5 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  }
+  #workshop-storage-comparison * { box-sizing: border-box; }
+  #workshop-storage-comparison .title { margin: 0 0 .25rem; font-size: clamp(1.38rem, 4vw, 2rem); line-height: 1.23; letter-spacing: -.035em; font-weight: 800; }
+  #workshop-storage-comparison .intro { margin: 0; color: var(--quiet); font-size: clamp(.88rem, 2.3vw, 1rem); }
+  #workshop-storage-comparison .case { margin-top: .9rem; padding: .78rem clamp(.42rem, 2vw, 1rem); border-top: 1px solid var(--line); }
+  #workshop-storage-comparison .case h3 { margin: 0 0 .56rem; font-size: clamp(1.03rem, 2.65vw, 1.23rem); line-height: 1.35; }
+  #workshop-storage-comparison .devices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.42rem, 2.5vw, 1.45rem);
+    max-width: 46rem;
+    margin: 0 auto;
+  }
+  #workshop-storage-comparison .device { min-width: 0; text-align: center; }
+  #workshop-storage-comparison .monitor {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 4.5rem;
+    border: 2px solid var(--device);
+    border-radius: .31rem;
+    background: var(--screen);
+    overflow: hidden;
+  }
+  #workshop-storage-comparison .tab { padding: .18rem .13rem; background: var(--device); color: var(--ink); font-size: .76rem; font-weight: 740; }
+  #workshop-storage-comparison .note { display: grid; place-items: center; align-self: stretch; margin: .4rem; padding: .32rem .17rem; background: var(--blue-bg); color: var(--blue); font-size: clamp(.74rem, 2vw, .88rem); font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+  #workshop-storage-comparison .blank { color: var(--quiet); background: transparent; font-weight: 550; }
+  #workshop-storage-comparison .same-note { background: var(--good-bg); color: var(--good); }
+  #workshop-storage-comparison .stand { display: block; width: 22%; margin: 0 auto; height: .42rem; border-top: .28rem solid var(--device); border-bottom: 1px solid var(--device); }
+  #workshop-storage-comparison .device-caption { margin: .37rem 0 0; color: var(--quiet); font-size: .82rem; }
+  #workshop-storage-comparison .saved-here { color: var(--blue); font-weight: 740; }
+  #workshop-storage-comparison .database { margin: .08rem auto 0; padding: .32rem .7rem; width: fit-content; background: var(--good-bg); color: var(--good); border: 1px solid var(--line); font-size: .85rem; font-weight: 770; text-align: center; }
+  #workshop-storage-comparison .connectors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.42rem, 2.5vw, 1.45rem); max-width: 46rem; margin: 0 auto; }
+  #workshop-storage-comparison .connectors span { display: grid; place-items: center; position: relative; min-height: 1.15rem; color: var(--good); font-size: .9rem; }
+  #workshop-storage-comparison .connectors span::before { content: ''; position: absolute; width: 100%; border-top: 1px solid var(--line); top: 0; }
+  #workshop-storage-comparison .connectors span:first-child::before { left: 50%; width: calc(50% + clamp(.42rem, 2.5vw, 1.45rem)); }
+  #workshop-storage-comparison .connectors span:last-child::before { right: 50%; width: calc(50% + clamp(.42rem, 2.5vw, 1.45rem)); }
+  #workshop-storage-comparison .summary { margin: .65rem 0 0; color: var(--quiet); font-size: clamp(.83rem, 2vw, .93rem); }
+  @media (max-width: 28rem) {
+    #workshop-storage-comparison .tab { font-size: .68rem; }
+    #workshop-storage-comparison .note { margin: .3rem .17rem; }
+    #workshop-storage-comparison .device-caption { font-size: .71rem; }
+  }
+</style>
+
+<figure id="workshop-storage-comparison" lang="zh-Hant-TW" aria-labelledby="workshop-storage-title">
+  <figcaption class="title" id="workshop-storage-title">換一台電腦，剛存的資料還在嗎？</figcaption>
+  <p class="intro">三台電腦都打開同一個待辦網頁。電腦 A 新增「確認代課」。</p>
+
+  <section class="case" aria-labelledby="workshop-local-store-title">
+    <h3 id="workshop-local-store-title">資料只存在原本的瀏覽器</h3>
+    <div class="devices">
+      <div class="device">
+        <div class="monitor"><span class="tab">電腦 A</span><span class="note">確認代課</span></div><span class="stand" aria-hidden="true"></span>
+        <p class="device-caption saved-here">存在這個瀏覽器</p>
+      </div>
+      <div class="device">
+        <div class="monitor"><span class="tab">電腦 B</span><span class="note blank">清單空白</span></div><span class="stand" aria-hidden="true"></span>
+        <p class="device-caption">讀各自的瀏覽器</p>
+      </div>
+      <div class="device">
+        <div class="monitor"><span class="tab">電腦 C</span><span class="note blank">清單空白</span></div><span class="stand" aria-hidden="true"></span>
+        <p class="device-caption">讀各自的瀏覽器</p>
+      </div>
+    </div>
+    <p class="summary">就算在同一台電腦，換另一個瀏覽器也讀不到原來那筆。</p>
+  </section>
+
+  <section class="case" aria-labelledby="workshop-shared-store-title">
+    <h3 id="workshop-shared-store-title">透過後台存進共用資料庫</h3>
+    <div class="database">後台 API ↔ 共用資料庫</div>
+    <div class="connectors" aria-hidden="true"><span>↓</span><span>↓</span><span>↓</span></div>
+    <div class="devices">
+      <div class="device"><div class="monitor"><span class="tab">電腦 A</span><span class="note same-note">確認代課</span></div><span class="stand" aria-hidden="true"></span></div>
+      <div class="device"><div class="monitor"><span class="tab">電腦 B</span><span class="note same-note">確認代課</span></div><span class="stand" aria-hidden="true"></span></div>
+      <div class="device"><div class="monitor"><span class="tab">電腦 C</span><span class="note same-note">確認代課</span></div><span class="stand" aria-hidden="true"></span></div>
+    </div>
+    <p class="summary">有權限的使用者，都能透過後台讀到同一筆資料。</p>
+  </section>
+</figure></div></section>
+      <section id="p17" class="slide visual" hidden><div data-fragment data-title="怎麼發布網頁？"><style>
+  #workshop-publish-flow {
+    color-scheme: light dark;
+    --ink: light-dark(#152238, #eff5ff);
+    --muted: light-dark(#455875, #bacbe4);
+    --line: light-dark(#c7d5ed, #415672);
+    --paper: light-dark(#f8faff, #182438);
+    --blue: light-dark(#1947bc, #a7c8ff);
+    --tint: light-dark(#e8efff, #2c456d);
+    box-sizing: border-box;
+    max-width: 63rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 4.4vw, 2.8rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--blue);
+    color: var(--ink);
+    font: 1rem/1.5 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  }
+  #workshop-publish-flow * { box-sizing: border-box; }
+  #workshop-publish-flow .title { margin: 0 0 clamp(1.15rem, 4vw, 2.3rem); font-size: clamp(1.45rem, 4.1vw, 2.6rem); font-weight: 830; letter-spacing: -.042em; line-height: 1.24; }
+  #workshop-publish-flow .steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(1.9rem, .34fr) minmax(0, 1fr) minmax(1.9rem, .34fr) minmax(0, 1fr); align-items: start; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+  #workshop-publish-flow .step { display: grid; justify-items: center; text-align: center; min-width: 0; }
+  #workshop-publish-flow .icon { display: grid; place-items: center; width: clamp(3rem, 8vw, 4.6rem); height: clamp(3rem, 8vw, 4.6rem); background: var(--tint); color: var(--blue); }
+  #workshop-publish-flow .icon svg { width: 60%; height: 60%; stroke-width: 1.6; }
+  #workshop-publish-flow h3 { margin: .65rem 0 0; font-size: clamp(.99rem, 2.55vw, 1.22rem); font-weight: 800; line-height: 1.35; }
+  #workshop-publish-flow .note { margin: .18rem 0 0; color: var(--muted); font-size: clamp(.8rem, 1.9vw, .91rem); }
+  #workshop-publish-flow .arrow { height: 0; margin-top: clamp(1.5rem, 4vw, 2.3rem); position: relative; border-top: 1.5px solid var(--blue); }
+  #workshop-publish-flow .arrow::after { content: ''; position: absolute; width: .48rem; height: .48rem; top: -.28rem; right: 0; border-top: 1.5px solid var(--blue); border-right: 1.5px solid var(--blue); transform: rotate(45deg); }
+  #workshop-publish-flow .check { display: flex; gap: .55rem; align-items: center; margin: clamp(.9rem, 3.7vw, 2rem) 0 0; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  #workshop-publish-flow .check strong { color: var(--ink); }
+  #workshop-publish-flow .check-icon { display: inline-grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; color: var(--blue); }
+  #workshop-publish-flow .check-icon svg { max-width: 100%; height: auto; }
+  @media (max-width: 32rem) {
+    #workshop-publish-flow .steps { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+    #workshop-publish-flow .step { grid-template-columns: 3rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .8rem; justify-items: start; text-align: start; }
+    #workshop-publish-flow .icon { grid-row: span 2; }
+    #workshop-publish-flow h3 { margin: 0; align-self: end; }
+    #workshop-publish-flow .note { margin-top: .06rem; }
+    #workshop-publish-flow .arrow { width: 1rem; margin: .46rem 0 .46rem 1rem; transform: rotate(90deg); }
+  }
+</style>
+
+<figure id="workshop-publish-flow" lang="zh-Hant-TW" aria-labelledby="workshop-publish-title">
+  <figcaption class="title" id="workshop-publish-title">怎麼把 HTML 變成別人能開的網址？</figcaption>
+  <ol class="steps" aria-label="網頁發布的三個步驟">
+    <li class="step">
+      <span class="icon" aria-hidden="true"><span class="standalone-icon file" aria-hidden="true"></span></span>
+      <h3>準備網頁檔</h3>
+      <p class="note">電腦上的 HTML</p>
+    </li>
+    <li class="arrow" aria-hidden="true"></li>
+    <li class="step">
+      <span class="icon" aria-hidden="true"><span class="standalone-icon server" aria-hidden="true"></span></span>
+      <h3>發布到平台</h3>
+      <p class="note">讓平台提供網頁</p>
+    </li>
+    <li class="arrow" aria-hidden="true"></li>
+    <li class="step">
+      <span class="icon" aria-hidden="true"><span class="standalone-icon link" aria-hidden="true"></span></span>
+      <h3>取得分享網址</h3>
+      <p class="note">學員可用瀏覽器開啟</p>
+    </li>
+  </ol>
+  <p class="check"><span class="check-icon" aria-hidden="true"><span class="standalone-icon check" aria-hidden="true">✓</span></span><span><strong>發布後試開一次。</strong> 用未登入的瀏覽器視窗確認學員看得到。</span></p>
+</figure></div></section>
+      <section id="p18" class="slide" hidden>
+        <h2>同一個作品，為什麼有兩個網址？</h2>
+        <div class="comparison"><div class="contrast-box"><h3>GitHub Pages</h3><p>用作品。</p><a class="action" href="https://siuolhlw-oss.github.io/lunbei-timetable/">開課表網站</a></div><div class="contrast-box"><h3>GitHub 專案頁</h3><p>看原始檔、讀說明、提建議。</p><a class="action" href="https://github.com/siuolhlw-oss/lunbei-timetable">看課表專案</a></div></div>
+      </section>
+      <section id="p19" class="slide" hidden><h2>動手前，先找找有沒有人做過</h2><blockquote class="prompt">我想找國中數學的線上題庫。幫我找 GitHub 上能直接試用的作品，附上成品網址和專案連結。</blockquote></section>
+      <section id="p20" class="slide" hidden><h2>找到專案，先看 README</h2><ul class="simple-list"><li>能做什麼？</li><li>有沒有線上版？</li><li>下載後要怎麼開？</li></ul><div class="actions"><a class="action" href="https://github.com/siuolhlw-oss/lunbei-timetable#readme">打開課表 README</a></div></section>
+      <section id="p21" class="slide" hidden><h2>請 AI 把專案 clone 下來</h2><blockquote class="prompt">請把這個專案 clone 到我的研習資料夾，再告訴我從哪個檔案開始。</blockquote></section>
+      <section id="p22" class="slide" hidden><h2>拿三師爸的題庫，示範 Fork 和分支</h2><p>先看授權。你可以 Fork 一份，再在自己的副本開試作分支。</p><div class="actions"><a class="action" href="https://github.com/mathruffian-dot/triangle-geometry-8">三師爸原專案</a><a class="action" href="https://github.com/siuolhlw-oss/triangle-geometry-8">我的 Fork</a><a class="action" href="https://github.com/siuolhlw-oss/triangle-geometry-8/tree/issue-1-text-svg">看四題試作分支</a></div></section>
+      <section id="p23" class="slide" hidden><h2>想讓作者知道，就開 Issue</h2><p>寫清楚你在哪裡看到什麼、希望怎麼改善，附一個例子。請 AI 起草，自己審過再送出。</p><div class="actions"><a class="action primary" href="https://github.com/mathruffian-dot/triangle-geometry-8/issues/1">看我怎麼回饋題庫作者</a></div></section>
+      <section id="p24" class="slide" hidden><h2>把數學教學做法留成 Skill</h2><p>命題、審題和修卷的做法可以留下來，讓下次接手的人與代理人知道怎麼做。</p><div class="actions"><a class="action" href="https://github.com/mathruffian-dot/teaching-exam-skills">看三師爸教學 Skills</a><a class="action" href="https://github.com/mathruffian-dot/math-exam-draft/issues/1">看我的修卷建議</a></div></section>
+      <section id="p25" class="slide" hidden><h2>下次交接，留下三件事</h2><p>原稿在哪裡、為什麼這樣改、怎麼確認做對。</p><div class="actions"><a class="action primary" href="workshop-cases.html">回顧數學成果和製作歷程</a></div></section>
+    </main>
+    <nav class="navigation" aria-label="翻頁"><button class="control" id="previous" type="button">← 上一頁</button><output id="position" aria-live="polite"></output><button class="control" id="next" type="button">下一頁 →</button></nav>
+  </div>
+  <dialog id="contents" aria-labelledby="contents-heading"><header><h2 id="contents-heading">目錄</h2><form method="dialog"><button class="control">關閉</button></form></header><ol id="contents-links"></ol></dialog>
+  <dialog id="secretary" aria-labelledby="secretary-heading"><header><h2 id="secretary-heading">小秘書案例</h2><form method="dialog"><button class="control">關閉</button></form></header><style>
+  #workshop-calendar-chat {
+    color-scheme: light dark;
+    --ink: light-dark(#183127, #eaf6f0);
+    --quiet: light-dark(#496255, #b2c8be);
+    --line: light-dark(#cdded2, #40584b);
+    --board: light-dark(#edf3ee, #192822);
+    --top: light-dark(#f7faf7, #22352c);
+    --sent: light-dark(#d2ebd7, #2b503d);
+    --received: light-dark(#fff, #284035);
+    max-width: 40rem;
+    margin: 0 auto;
+    color: var(--ink);
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  #workshop-calendar-chat .screen { background: var(--board); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+  #workshop-calendar-chat header { background: var(--top); border-bottom: 1px solid var(--line); padding: .85rem clamp(.9rem, 4vw, 1.4rem); }
+  #workshop-calendar-chat h2 { margin: 0; font-size: clamp(1.17rem, 3.8vw, 1.48rem); line-height: 1.35; font-weight: 790; }
+  #workshop-calendar-chat .messages { display: grid; gap: 1rem; margin: 0; padding: clamp(.92rem, 4.5vw, 1.55rem); list-style: none; }
+  #workshop-calendar-chat .message { display: grid; gap: .35rem; justify-items: start; }
+  #workshop-calendar-chat .sent { justify-items: end; }
+  #workshop-calendar-chat .speaker { color: var(--quiet); font-size: .83rem; font-weight: 700; }
+  #workshop-calendar-chat .bubble { box-sizing: border-box; max-width: min(92%, 30rem); padding: .72rem .92rem; font-size: clamp(.96rem, 2.75vw, 1.12rem); line-height: 1.6; border-radius: .92rem; }
+  #workshop-calendar-chat .sent .bubble { background: var(--sent); border-start-end-radius: .18rem; }
+  #workshop-calendar-chat .received .bubble { background: var(--received); border-start-start-radius: .18rem; }
+  #workshop-calendar-chat p { margin: 0; }
+  #workshop-calendar-chat .findings { margin: .55rem 0 0; padding: 0; list-style: none; }
+  #workshop-calendar-chat .findings li { display: grid; grid-template-columns: 3.25em 1fr; gap: .45rem; padding: .42rem 0; border-top: 1px solid var(--line); }
+  #workshop-calendar-chat .findings li:last-child { padding-bottom: 0; }
+  #workshop-calendar-chat figcaption { color: var(--quiet); font-size: .77rem; margin-top: .55rem; line-height: 1.45; }
+</style>
+
+<figure id="workshop-calendar-chat" lang="zh-Hant-TW" aria-labelledby="workshop-calendar-chat-title">
+  <div class="screen">
+    <header><h2 id="workshop-calendar-chat-title">AI 小秘書｜幫我找開會時間</h2></header>
+    <ol class="messages" aria-label="委託與回覆">
+      <li class="message sent">
+        <span class="speaker">我</span>
+        <div class="bubble"><p>幫我找一下之前做的課表。五位導師加一位組長，這週什麼時候大家都沒課？我想約個會。</p></div>
+      </li>
+      <li class="message received">
+        <span class="speaker">AI 小秘書</span>
+        <div class="bubble">
+          <p>找到了。我把六個人的課表對了一遍。</p>
+          <ul class="findings">
+            <li><strong>首選</strong><span>週二第 3 節（10:10–10:55），六個人都沒排課。</span></li>
+            <li><strong>備案</strong><span>還有四個時段，都是只有一個人有課。</span></li>
+            <li><strong>提醒</strong><span>那幾天有測驗，定案前再確認有沒有人要監考。</span></li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+  <figcaption>依真實對話重排，已省略學校名稱、日期與原始連結。</figcaption>
+</figure></dialog>
+  <script>
+    const slides = Array.from(document.querySelectorAll('#deck > .slide'));
+    const previous = document.getElementById('previous');
+    const next = document.getElementById('next');
+    const contents = document.getElementById('contents');
+    let current = 0;
+
+    function showSlideFromUrl() {
+      const requested = slides.findIndex(slide => '#' + slide.id === location.hash);
+      current = requested < 0 ? 0 : requested;
+      slides.forEach((slide, index) => { slide.hidden = index !== current; });
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      document.getElementById('position').textContent = `${current + 1} / ${slides.length}`;
+      window.scrollTo(0, 0);
+    }
+
+    function goTo(index) {
+      if (index >= 0 && index < slides.length && index !== current) location.hash = slides[index].id;
+    }
+
+    for (const slide of slides) {
+      const link = document.createElement('a');
+      const item = document.createElement('li');
+      const title = slide.querySelector('[data-title]')?.dataset.title ?? slide.querySelector('h1,h2').textContent;
+      link.href = '#' + slide.id;
+      link.textContent = title;
+      link.addEventListener('click', () => contents.close());
+      item.append(link);
+      document.getElementById('contents-links').append(item);
+    }
+
+    previous.addEventListener('click', () => goTo(current - 1));
+    next.addEventListener('click', () => goTo(current + 1));
+    window.addEventListener('hashchange', showSlideFromUrl);
+    document.addEventListener('keydown', event => {
+      if (document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable]') || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = { ArrowLeft: current - 1, PageUp: current - 1, ArrowRight: current + 1, PageDown: current + 1, Home: 0, End: slides.length - 1 }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      goTo(target);
+    });
+
+    for (const button of document.querySelectorAll('[data-dialog]')) {
+      button.addEventListener('click', () => document.getElementById(button.dataset.dialog).showModal());
+    }
+
+    function bindViews(buttons, views, buttonKey, viewKey) {
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const selected = button.dataset[buttonKey];
+          for (const control of buttons) control.setAttribute('aria-pressed', String(control.dataset[buttonKey] === selected));
+          for (const view of views) view.hidden = view.dataset[viewKey] !== selected;
+        });
+      }
+    }
+
+    bindViews(document.querySelectorAll('[data-style]'), document.querySelectorAll('#workshop-variants [data-variant]'), 'style', 'variant');
+    bindViews(document.querySelectorAll('[data-login]'), document.querySelectorAll('[data-login-view]'), 'login', 'loginView');
+    showSlideFromUrl();
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex 數學研習案例庫</title>
+  <style>
+    :root{color-scheme:light;color:#152238;background:#f3f6fc;font:1rem/1.65 'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif}
+    main{max-width:62rem;margin:0 auto;padding:clamp(1rem,5vw,3rem)}
+    h1{font-size:clamp(1.8rem,5vw,3.15rem);line-height:1.2;letter-spacing:-.04em;margin:.9rem 0}
+    h2{border-top:2px solid #cbd7ec;padding-top:.9rem;margin-top:1.8rem;line-height:1.4}
+    p,li{max-width:65ch} li{margin:.45rem 0} a{color:#1945b4} a:focus-visible{outline:3px solid #1945b4;outline-offset:3px}
+  </style>
+</head>
+<body><main>
+  <nav><a href="index.html#p02">← 回研習簡報</a></nav>
+  <h1>Codex 數學研習案例庫</h1>
+<p>新竹市數學輔導團｜首批整理於 2026-12-18</p>
+<p>每個案例保留原始需求、實際做法、修正與確認、成果。這裡只放可供研習展示的摘要。每天回顧 Codex 新成果，只有查得到實際進度或交付時才新增或更新。</p>
+<h2>內心互動教材</h2>
+<ul><li><strong>原始需求</strong>　教內心時，想問「到三邊一樣遠」和「大家平均走得短」是不是同一回事。</li>
+<li><strong>怎麼做</strong>　先釐清沿周界走、可經頂點、可選入口的規則，再把三角形、據點與路程做成可操作的網頁。</li>
+<li><strong>怎麼修正與確認</strong>　分開呈現到三邊的垂直距離、道路總長和周界平均最短路程。用程式重算三個預設位置，並檢查移動與切換的程式邏輯。平均值以 1,200 個等長取樣點估計。</li>
+<li><strong>成果</strong>　在同一個三角形中，內心約 4.08，BC 中點約 3.71。這兩個值讓學生討論目標不同時，選的位置為什麼會不同。</li>
+<li><a href="./incenter-workshop.html">開啟互動教材</a></li></ul>
+<h2>會考題庫與試卷排版</h2>
+<ul><li><strong>原始需求</strong>　題幹、選項和圖是一整張圖片。希望文字能選取、公式容易讀，題庫和不同輸出也能共用題目資料。</li>
+<li><strong>怎麼做</strong>　Fork 三師爸的題庫，在試作分支改四題。題幹與選項用文字，根式和座標用數學排版，資料表保留可選取文字，幾何圖用可縮放的 SVG。</li>
+<li><strong>怎麼修正與確認</strong>　比對原圖與試作，核對題幹、選項順序與正解。使用者審過自然的繁體中文說法後，再更新原專案的 Issue。</li>
+<li><strong>成果</strong>　有公開四題預覽、試作分支與 Issue，可讓老師從成品回看試作和回饋的過程。四題預覽已用未登入瀏覽器確認可開。</li>
+<li><a href="https://siuolhlw-oss.github.io/triangle-geometry-8/?v=3fc96b4">看四題排版預覽</a> · <a href="https://github.com/mathruffian-dot/triangle-geometry-8">看原專案</a> · <a href="https://github.com/siuolhlw-oss/triangle-geometry-8/tree/issue-1-text-svg">看試作分支</a> · <a href="https://github.com/mathruffian-dot/triangle-geometry-8/issues/1">看回饋 Issue</a></li></ul>
+<h2>課表查詢與調課</h2>
+<ul><li><strong>原始需求</strong>　想用手機查老師和班級課表，在處理調課時快速比對可互換的節次。</li>
+<li><strong>怎麼做</strong>　把固定課表做成查詢網頁，點課程查看同班可互調候選，必要時並排比較兩位老師的課表。</li>
+<li><strong>怎麼修正與確認</strong>　把手機單日開啟規則、手動切換，以及從班級節次進教師課表的返回行為逐項確認。公開 Issue 記錄了日期和畫面切換驗證。</li>
+<li><strong>成果</strong>　現成課表網站和原始檔各有一個網址。候選依固定課表計算，臨時調課和其他安排仍由老師確認。</li>
+<li><a href="https://siuolhlw-oss.github.io/lunbei-timetable/">開啟課表</a> · <a href="https://github.com/siuolhlw-oss/lunbei-timetable">看專案</a> · <a href="https://github.com/siuolhlw-oss/lunbei-timetable/issues/1">看手機版修改歷程</a></li></ul>
+<h2>超級九宮格科展</h2>
+<ul><li><strong>原始需求</strong>　把自我對弈、訓練和實驗的研究過程整理成學生可以循序閱讀的網頁。</li>
+<li><strong>怎麼做</strong>　從研究問題、操作和觀察記錄整理成八個階段，另做一個可公開的研究歷程網站。</li>
+<li><strong>怎麼修正與確認</strong>　發布時檢查免登入是否能讀取首頁與資源，開啟成品確認八個階段。研究歷程的公開網站有獨立的原始碼專案。</li>
+<li><strong>成果</strong>　老師可直接打開研究網站，看如何把長期研究整理成能分享的教學材料。</li>
+<li><a href="https://siuolhlw-oss.github.io/menace-research-journey/">看研究歷程</a> · <a href="https://github.com/siuolhlw-oss/menace-research-journey">看網站專案</a></li></ul>
+<h2>國中數學試卷修訂 Skill 的使用回饋</h2>
+<ul><li><strong>原始需求</strong>　改一份既有段考卷時，希望能換題、依難易重排、重新分配分數，並同步對應不同卷件。</li>
+<li><strong>怎麼做</strong>　把教師遇到的工作整理成三個步驟，另外用一個換題與調分的例子說明要怎樣驗收。</li>
+<li><strong>怎麼修正與確認</strong>　使用者先看中文標題和全文，再確認對外發布。檢查點涵蓋試題卷、學生作答卷和教師詳解的題號及配分。</li>
+<li><strong>成果</strong>　公開的是一則已發布的功能建議，可示範如何把使用經驗回饋給原作者。作者是否採用，需看後續專案進度。</li>
+<li><a href="https://github.com/mathruffian-dot/math-exam-draft/issues/1">看修卷功能建議</a> · <a href="https://github.com/mathruffian-dot/teaching-exam-skills">看三師爸的教學 Skills</a></li></ul>
+<h2>AI 小秘書找開會時間</h2>
+<ul><li><strong>原始需求</strong>　找回之前做過的課表，比對六位同事都沒課的時段，以便安排一次會議。</li>
+<li><strong>怎麼做</strong>　從既有課表取回各人的時段，交叉比對出一個六人都沒排課的首選，另外列四個只有一人有課的備案。</li>
+<li><strong>怎麼修正與確認</strong>　回報時補上可能仍有監考的變因，留給老師在定案前確認。研習用對話以純文字重排並去識別化。</li>
+<li><strong>成果</strong>　有一份可直接用來協調的首選、備案與提醒。研習簡報內可開啟對話展示。</li></ul>
+<h2>這份網頁研習簡報</h2>
+<ul><li><strong>原始需求</strong>　從口述的想法整理成研習簡報。先備知識是主軸，成果用來引起興趣。</li>
+<li><strong>怎麼做</strong>　先用 Markdown 討論每頁要講什麼。需要比較的地方做 HTML 樣張，含手機版與桌面版。</li>
+<li><strong>怎麼修正與確認</strong>　逐頁確認重點、影片與連結。用學員提出需求、講師操作一個數學任務的現場流程，取代重複的展示頁。補上前後台、只存在瀏覽器的資料與發布的圖示。</li>
+<li><strong>成果</strong>　這份頁面可以直接翻頁，並保留各案例的進一步資料。</li>
+<li><a href="./index.html">開啟研習簡報</a></li></ul>
+</main></body></html>
